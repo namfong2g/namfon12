@@ -3,310 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ຊິນຈັງ ຂາຍໝາກໄມ້</title>
+  <title>ຊິນຈັງ ໝາກໄມ້ສົດ — ໂປຣໂມຊັນພິເສດ</title>
   <style>
+    :root {
+      --red: #e63946;
+      --yellow: #ffd166;
+      --green: #2a9d8f;
+      --dark: #1d1d1d;
+      --cream: #fff8e7;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Noto Sans Lao", system-ui, sans-serif;
-      background: #fff8e7;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-      color: #222;
+      background: var(--cream);
+      color: var(--dark);
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 1.5rem;
-      color: #d62828;
-    }
-    canvas {
-      border: 3px solid #333;
-      border-radius: 14px;
-      background: #e0f7fa;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-      max-width: 100%;
-    }
-    .shop-bar {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-    }
-    button {
-      border: 2px solid #222;
-      background: #ffd166;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 1rem;
+
+    /* ແຖບໂຄສະນາດ້ານເທິງ */
+    .promo-banner {
+      background: linear-gradient(90deg, #d62828, #f77f00, #d62828);
+      color: #fff;
+      padding: 10px 16px;
+      text-align: center;
       font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-    }
-    button:hover {
-      background: #fcbf49;
-      transform: translateY(-2px);
-    }
-    button:active {
-      transform: translateY(0);
-    }
-    .status {
-      margin-top: 12px;
-      background: #fff;
-      border: 2px solid #333;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 1rem;
-    }
-  </style>
-</head>
-<body>
-  <h1>ຮ້ານໝາກໄມ້ຂອງຊິນຈັງ</h1>
-  <canvas id="scene" width="640" height="360"></canvas>
-
-  <div class="shop-bar">
-    <button onclick="buyFruit('ໝາກແອັບເປິ້ນ', 15000)">🍎 ໝາກແອັບເປິ້ນ (15,000 ກີບ)</button>
-    <button onclick="buyFruit('ໝາກກ້ວຍ', 10000)">🍌 ໝາກກ້ວຍ (10,000 ກີບ)</button>
-    <button onclick="buyFruit('ໝາກໂມ', 25000)">🍉 ໝາກໂມ (25,000 ກີບ)</button>
-    <button onclick="resetCart()" style="background:#ef476f;color:#fff;">ລ້າງກະຕ່າ</button>
-  </div>
-
-  <div class="status" id="status">
-    ຊິນຈັງ: "ມາຊື້ໝາກໄມ້ສົດໆເລີຍຄັບ!" | ກະຕ່າ: 150,000 ລາຍການ 1 ລວມ: 150,000 ກີບ
-  </div>
-
-  <script>
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const statusEl = document.getElementById("status");
-
-    let itemsCount = 0;
-    let totalPrice = 0;
-    let bubbleText = "ໝາກໄມ້ຫວານໆມາແລ້ວ!";
-    let bounceOffset = 0;
-    let bounceDir = 1;
-
-    function drawShinchanStyleCharacter(x, y) {
-      ctx.save();
-      ctx.translate(x, y + bounceOffset);
-
-      // ແຂນຊ້າຍ-ຂວາ
-      ctx.strokeStyle = "#222";
-      ctx.lineWidth = 3;
-      ctx.fillStyle = "#ffe0bd";
-      ctx.beginPath();
-      ctx.roundRect(-58, 12, 22, 12, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.roundRect(36, 12, 22, 12, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      // ຂາ
-      ctx.fillStyle = "#ffe0bd";
-      ctx.fillRect(-18, 48, 12, 22);
-      ctx.strokeRect(-18, 48, 12, 22);
-      ctx.fillRect(6, 48, 12, 22);
-      ctx.strokeRect(6, 48, 12, 22);
-
-      // ຖົງຕີນ ແລະ ເກີບ
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(-19, 64, 14, 8);
-      ctx.strokeRect(-19, 64, 14, 8);
-      ctx.fillRect(5, 64, 14, 8);
-      ctx.strokeRect(5, 64, 14, 8);
-
-      ctx.fillStyle = "#ff595e";
-      ctx.fillRect(-21, 70, 17, 7);
-      ctx.strokeRect(-21, 70, 17, 7);
-      ctx.fillRect(4, 70, 17, 7);
-      ctx.strokeRect(4, 70, 17, 7);
-
-      // ເສື້ອສີເຫຼືອງ
-      ctx.fillStyle = "#ffd60a";
-      ctx.fillRect(-34, 8, 68, 22);
-      ctx.strokeRect(-34, 8, 68, 22);
-
-      // ໂສ້ງສີແດງ
-      ctx.fillStyle = "#e63946";
-      ctx.fillRect(-34, 30, 68, 20);
-      ctx.strokeRect(-34, 30, 68, 20);
-
-      // ຫົວ (ຮູບໄຂ່/ວົງກົມໃຫຍ່ແບບຊິນຈັງ)
-      ctx.fillStyle = "#ffe0bd";
-      ctx.beginPath();
-      ctx.ellipse(0, -34, 48, 36, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // ຜົມສີດຳ
-      ctx.fillStyle = "#1d1d1d";
-      ctx.beginPath();
-      ctx.arc(-6, -54, 24, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.lineTo(24, -46);
-      ctx.lineTo(-28, -46);
-      ctx.closePath();
-      ctx.fill();
-
-      // ຄິ້ວໜາສີດຳ
-      ctx.fillStyle = "#111";
-      ctx.fillRect(-26, -42, 16, 6);
-      ctx.fillRect(8, -42, 16, 6);
-
-      // ຕາ
-      ctx.fillStyle = "#111";
-      ctx.beginPath();
-      ctx.arc(-18, -30, 4, 0, Math.PI * 2);
-      ctx.arc(16, -30, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // ປາກຍິ້ມກວ້າງ
-      ctx.strokeStyle = "#b5179e";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, -16, 12, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawFruitStand() {
-      // ໂຕະຂາຍໝາກໄມ້
-      ctx.fillStyle = "#b07d4f";
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 3;
-      ctx.fillRect(250, 225, 340, 95);
-      ctx.strokeRect(250, 225, 340, 95);
-
-      // ຫຼັງຄາຮ້ານ
-      ctx.fillStyle = "#ff6b6b";
-      ctx.fillRect(240, 175, 360, 26);
-      ctx.strokeRect(240, 175, 360, 26);
-
-      // ໝາກແອັບເປິ້ນ
-      ctx.fillStyle = "#e63946";
-      ctx.beginPath();
-      ctx.arc(310, 212, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // ໝາກກ້ວຍ
-      ctx.strokeStyle = "#f4a261";
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.arc(415, 205, 18, 0.2 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 3;
-
-      // ໝາກໂມ
-      ctx.fillStyle = "#2a9d8f";
-      ctx.beginPath();
-      ctx.arc(520, 212, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#e9c46a";
-      ctx.beginPath();
-      ctx.arc(520, 212, 12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function drawSpeechBubble(text) {
-      ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(35, 30, 260, 56, 14);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#222";
-      ctx.font = "bold 16px 'Noto Sans Lao', sans-serif";
-      ctx.fillText(text, 52, 64);
-      ctx.restore();
-    }
-
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // ພື້ນຫຍ້າ
-      ctx.fillStyle = "#b7e4c7";
-      ctx.fillRect(0, 290, canvas.width, 70);
-
-      drawSpeechBubble(bubbleText);
-      drawShinchanStyleCharacter(135, 210);
-      drawFruitStand();
-
-      bounceOffset += bounceDir * 0.35;
-      if (bounceOffset > 4 || bounceOffset < -4) bounceDir *= -1;
-
-      requestAnimationFrame(render);
-    }
-
-    function buyFruit(name, price) {
-      itemsCount += 1;
-      totalPrice += price;
-      bubbleText = `ຂອບໃຈ! ໄດ້ ${ນໍ້າ} ແລ້ວ!`;
-      statusEl.textContent = `ຊິນຈັງ: "${bubbleText}" | ກະຕ່າ: ${itemsCount} ລາຍການ | ລວມ: ${totalPrice.toLocaleString()} ກີບ`;
-    }
-
-    function resetCart() {
-      itemsCount = 0;
-      totalPrice = 0;
-      bubbleText = "ລ້າງກະຕ່າແລ້ວ! ເລືອກໃໝ່ໄດ້ເລີຍ!";
-      statusEl.textContent = `ຊິນຈັງ: "${bubbleText}" | ກະຕ່າ: 0 ລາຍການ | ລວມ: 0 ກີບ`;
-    }
-
-    render();
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="lo">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ຊິນຈັງ ຍ່າງຂາຍໝາກໄມ້</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: "Noto Sans Lao", system-ui, sans-serif;
-      background: #fff8e7;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-      color: #222;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 1.5rem;
-      color: #d62828;
-    }
-    canvas {
-      border: 3px solid #333;
-      border-radius: 14px;
-      background: #e0f7fa;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-      max-width: 100%;
-    }
-    .controls, .shop-bar {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-    }
-    button {
-      border: 2px solid #222;
-      background: #ffd166;
-      border-radius: 10px;
-      padding: 9px 14px;
       font-size: 0.98rem;
+      letter-spacing: 0.3px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ສ່ວນນຳສະເໜີໂຄສະນາຫຼັກ (Hero) */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+      background: #fff;
+      border: 3px solid var(--dark);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 0 var(--dark);
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--yellow);
+      border: 2px solid var(--dark);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+      color: var(--red);
+      line-height: 1.25;
+    }
+    .hero p {
+      margin: 0 0 14px;
+      line-height: 1.6;
+      color: #333;
+    }
+    .perks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .perk {
+      background: #e9f5db;
+      border: 1.5px solid #2d6a4f;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #1b4332;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border: 3px solid var(--dark);
+      border-radius: 14px;
+      background: #e0f7fa;
+      display: block;
+    }
+
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* ລາຍການສິນຄ້າໝາກໄມ້ */
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: #fff;
+      border: 2.5px solid var(--dark);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 5px 0 var(--dark);
+    }
+    .fruit-emoji {
+      font-size: 2.6rem;
+      margin-bottom: 6px;
+    }
+    .card h3 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: bold;
+      background: #ffe5ec;
+      color: #b5179e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .price-row {
+      margin: 8px 0 12px;
+      font-weight: bold;
+    }
+    .old-price {
+      text-decoration: line-through;
+      color: #888;
+      font-size: 0.9rem;
+      margin-right: 6px;
+    }
+    .new-price {
+      color: var(--red);
+      font-size: 1.1rem;
+    }
+
+    button {
+      border: 2px solid var(--dark);
+      background: var(--yellow);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
       font-weight: bold;
       cursor: pointer;
       transition: transform 0.1s, background 0.15s;
@@ -314,326 +175,382 @@
     button:hover {
       background: #fcbf49;
       transform: translateY(-2px);
-    }
-    button:active {
-      transform: translateY(0);
     }
     button.active {
       background: #06d6a0;
       color: #fff;
     }
-    .status {
-      margin-top: 12px;
+
+    /* ກະຕ່າ ແລະ ຄິດໄລ່ເງິນທອນ */
+    .cart-box {
       background: #fff;
-      border: 2px solid #333;
-      border-radius: 10px;
-      padding: 10px 18px;
+      border: 3px solid var(--dark);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 0 var(--dark);
+    }
+    .cart-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .cash-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    input[type="number"] {
+      padding: 8px 12px;
+      border: 2px solid var(--dark);
+      border-radius: 8px;
+      font-family: inherit;
       font-size: 1rem;
-      text-align: center;
+      width: 170px;
+    }
+    .result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fff3cd;
+      border: 2px solid var(--dark);
+      font-weight: bold;
+    }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <h1>ຮ້ານໝາກໄມ້ຂອງຊິນຈັງ (ຍ່າງໄດ້)</h1>
-  <canvas id="scene" width="640" height="360"></canvas>
-
-  <div class="controls">
-    <button onmousedown="setMove(-1, true)" onmouseup="setMove(-1, false)" onmouseleave="setMove(-1, false)" ontouchstart="setMove(-1, true)" ontouchend="setMove(-1, false)">⬅️ ຍ່າງຊ້າຍ</button>
-    <button onmousedown="setMove(1, true)" onmouseup="setMove(1, false)" onmouseleave="setMove(1, false)" ontouchstart="setMove(1, true)" ontouchend="setMove(1, false)">ຍ່າງຂວາ ➡️</button>
-    <button id="autoBtn" onclick="toggleAutoWalk()">🚶 ຍ່າງອັດຕະໂນມັດ: ເປີດ</button>
+  <div class="promo-banner">
+    🔥 ໂປຣໂມຊັນພິເສດ! ຊື້ຄົບ 50,000 ກີບ ຫຼຸດທັນທີ 10% — ໝາກໄມ້ສົດໃໝ່ທຸກມື້ ກັບຊິນຈັງ! 🔥
   </div>
 
-  <div class="shop-bar">
-    <button onclick="buyFruit('ໝາກແອັບເປິ້ນ', 15000)">🍎 ໝາກແອັບເປິ້ນ (15,000 ກີບ)</button>
-    <button onclick="buyFruit('ໝາກກ້ວຍ', 10000)">🍌 ໝາກກ້ວຍ (10,000 ກີບ)</button>
-    <button onclick="buyFruit('ໝາກໂມ', 25000)">🍉 ໝາກໂມ (25,000 ກີບ)</button>
-    <button onclick="resetCart()" style="background:#ef476f;color:#fff;">ລ້າງກະຕ່າ</button>
-  </div>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <span class="badge">✨ ຫວານ ກອບ ສົດຈາກສວນ</span>
+        <h1>ໝາກໄມ້ສົດຮ້ານຊິນຈັງ — ກິນແລ້ວສົດຊື່ນທັນທີ!</h1>
+        <p>
+          ຄັດສັນໝາກໄມ້ຄຸນນະພາບດີ ລົດຊາດຫວານພໍດີ ບໍ່ມີສານຕົກຄ້າງ ເໝາະສຳລັບທຸກຄົນໃນຄອບຄົວ.
+          ກົດເລືອກໝາກໄມ້ດ້ານລຸ່ມ ແລ້ວເບິ່ງຊິນຈັງຍ່າງໄປກຽມເຄື່ອງໃຫ້ເລີຍ!
+        </p>
+        <div class="perks">
+          <span class="perk">✅ ສົດໃໝ່ທຸກເຊົ້າ</span>
+          <span class="perk">🎁 ຊື້ຄົບ 50,000 ກີບ ຫຼຸດ 10%</span>
+          <span class="perk">🚶 ຕົວກະຕູນຍ່າງໂຕ້ຕອບໄດ້</span>
+        </div>
+        <div class="controls">
+          <button onclick="moveChar(-1)">⬅️ ຍ່າງຊ້າຍ</button>
+          <button onclick="moveChar(1)">ຍ່າງຂວາ ➡️</button>
+          <button id="autoBtn" class="active" onclick="toggleAuto()">🚶 ຍ່າງອັດຕະໂນມັດ: ເປີດ</button>
+        </div>
+      </div>
 
-  <div class="status" id="status">
-    ຊິນຈັງ: "ຍ່າງໄປຍ່າງມາ ຂາຍໝາກໄມ້ສົດໆ!" | ກະຕ່າ: 150,000 ລາຍການ 1 ລວມ: 150,000 ກີບ
+      <div>
+        <canvas id="scene" width="440" height="270"></canvas>
+      </div>
+    </section>
+
+    <h2 class="section-title">🍉 ເລືອກໝາກໄມ້ສົດ</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="fruit-emoji">🍎</div>
+          <span class="tag">ຂາຍດີອັນດັບ 1</span>
+          <h3>ໝາກແອັບເປິ້ນແດງ</h3>
+          <p>ເນື້ອກອບ ຫວານຫອມ ກິນຫຼິ້ນ ຫຼື ຄັ້ນນ້ຳກໍແຊບ.</p>
+          <div class="price-row">
+            <span class="old-price">18,000 ກີບ</span>
+            <span class="new-price">15,000 ກີບ</span>
+          </div>
+        </div>
+        <button onclick="addItem('ໝາກແອັບເປິ້ນແດງ', 15000, 310)">+ ໃສ່ກະຕ່າ</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="fruit-emoji">🍌</div>
+          <span class="tag">ພະລັງງານດີ</span>
+          <h3>ໝາກກ້ວຍຫອມ</h3>
+          <p>ສຸກພໍດີ ເນື້ອນຸ່ມ ຫວານທຳມະຊາດ ກິນງ່າຍທຸກເວລາ.</p>
+          <div class="price-row">
+            <span class="old-price">12,000 ກີບ</span>
+            <span class="new-price">10,000 ກີບ</span>
+          </div>
+        </div>
+        <button onclick="addItem('ໝາກກ້ວຍຫອມ', 10000, 345)">+ ໃສ່ກະຕ່າ</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="fruit-emoji">🍉</div>
+          <span class="tag">ແກ້ຮ້ອນສຸດໆ</span>
+          <h3>ໝາກໂມແດງຫວານ</h3>
+          <p>ນ້ຳຫຼາຍ ຫວານເຢັນຊື່ນໃຈ ຜ່າແລ້ວກິນໄດ້ທັນທີ.</p>
+          <div class="price-row">
+            <span class="old-price">30,000 ກີບ</span>
+            <span class="new-price">25,000 ກີບ</span>
+          </div>
+        </div>
+        <button onclick="addItem('ໝາກໂມແດງຫວານ', 25000, 380)">+ ໃສ່ກະຕ່າ</button>
+      </div>
+    </div>
+
+    <div class="cart-box">
+      <h2 class="section-title">🛒 ກະຕ່າສິນຄ້າ ແລະ ຄິດໄລ່ເງິນ</h2>
+      <div id="cartItems">ຍັງບໍ່ມີສິນຄ້າໃນກະຕ່າ</div>
+      <div class="cart-summary">
+        <div>
+          <div>ລວມກ່ອນຫຼຸດ: <strong id="subtotal">0</strong> ກີບ</div>
+          <div>ສ່ວນຫຼຸດ (10% ເມື່ອຄົບ 50,000 ກີບ): <strong id="discount">0</strong> ກີບ</div>
+          <div>ຍອດຕ້ອງຈ່າຍ: <strong id="netTotal" style="color:#d62828;font-size:1.2rem;">0</strong> ກີບ</div>
+        </div>
+        <button onclick="clearCart()" style="background:#ef476f;color:#fff;">ລ້າງກະຕ່າ</button>
+      </div>
+
+      <div class="cash-row">
+        <label for="cashInput"><strong>ຮັບເງິນມາ (ກີບ):</strong></label>
+        <input type="number" id="cashInput" min="0" step="1000" placeholder="ເຊັ່ນ 50000" oninput="calculateChange()" />
+        <button onclick="setCash(50000)">50,000</button>
+        <button onclick="setCash(100000)">100,000</button>
+      </div>
+      <div class="result" id="changeResult">ເງິນທອນ: 0 ກີບ</div>
+    </div>
   </div>
 
   <script>
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
-    const statusEl = document.getElementById("status");
     const autoBtn = document.getElementById("autoBtn");
 
-    let itemsCount = 0;
-    let totalPrice = 0;
-    let bubbleText = "ໝາກໄມ້ຫວານໆມາແລ້ວ!";
+    let cart = {};
+    let bubble = "ມາຊື້ໝາກໄມ້ສົດໆກັນຄັບ!";
 
-    // ສະຖານະການຍ່າງຂອງຕົວກະຕູນ
-    const charState = {
-      x: 130,
-      y: 210,
-      speed: 2.2,
-      dir: 1,          // 1 = ຂວາ, -1 = ຊ້າຍ
-      moving: true,
-      autoWalk: true,
-      walkPhase: 0,
-      minX: 60,
-      maxX: 235
+    const char = {
+      x: 110,
+      y: 165,
+      dir: 1,
+      speed: 2,
+      auto: true,
+      phase: 0,
+      targetX: null
     };
 
-    const keys = { left: false, right: false };
-
-    function setMove(direction, pressed) {
-      if (pressed) {
-        charState.autoWalk = false;
-        updateAutoBtn();
-      }
-      if (direction === -1) keys.left = pressed;
-      if (direction === 1) keys.right = pressed;
+    function moveChar(dir) {
+      char.auto = false;
+      char.targetX = null;
+      char.dir = dir;
+      char.x = Math.max(50, Math.min(220, char.x + dir * 24));
+      char.phase += 0.6;
+      updateAutoBtn();
     }
 
-    function toggleAutoWalk() {
-      charState.autoWalk = !charState.autoWalk;
+    function toggleAuto() {
+      char.auto = !char.auto;
       updateAutoBtn();
     }
 
     function updateAutoBtn() {
-      autoBtn.textContent = `🚶 ຍ່າງອັດຕະໂນມັດ: ${charState.autoWalk ? "ເປີດ" : "ປິດ"}`;
-      autoBtn.classList.toggle("active", charState.autoWalk);
+      autoBtn.textContent = `🚶 ຍ່າງອັດຕະໂນມັດ: ${char.auto ? "ເປີດ" : "ປິດ"}`;
+      autoBtn.classList.toggle("active", char.auto);
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") {
-        setMove(-1, true);
-      } else if (e.key === "ArrowRight") {
-        setMove(1, true);
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft") {
-        keys.left = false;
-      } else if (e.key === "ArrowRight") {
-        keys.right = false;
-      }
-    });
-
-    function updateMovement() {
-      if (keys.left && !keys.right) {
-        charState.dir = -1;
-        charState.moving = true;
-        charState.x -= charState.speed;
-      } else if (keys.right && !keys.left) {
-        charState.dir = 1;
-        charState.moving = true;
-        charState.x += charState.speed;
-      } else if (charState.autoWalk) {
-        charState.moving = true;
-        charState.x += charState.speed * charState.dir;
-        if (charState.x >= charState.maxX) {
-          charState.x = charState.maxX;
-          charState.dir = -1;
-        } else if (charState.x <= charState.minX) {
-          charState.x = charState.minX;
-          charState.dir = 1;
-        }
-      } else {
-        charState.moving = false;
-      }
-
-      charState.x = Math.max(charState.minX, Math.min(charState.maxX, charState.x));
-
-      if (charState.moving) {
-        charState.walkPhase += 0.18;
-      } else {
-        charState.walkPhase = 0;
-      }
-    }
-
-    function drawShinchanStyleCharacter(x, y, dir, phase, isMoving) {
-      const bobY = isMoving ? Math.abs(Math.sin(phase)) * -5 : 0;
-      const legSwing = isMoving ? Math.sin(phase) * 8 : 0;
-      const armSwing = isMoving ? Math.cos(phase) * 6 : 0;
+    function drawChar(x, y, dir, phase) {
+      const bob = Math.abs(Math.sin(phase)) * -4;
+      const leg = Math.sin(phase) * 7;
 
       ctx.save();
-      ctx.translate(x, y + bobY);
-      ctx.scale(dir, 1); // ຫັນຊ້າຍ-ຂວາຕາມທິດທາງຍ່າງ
-
+      ctx.translate(x, y + bob);
+      ctx.scale(dir, 1);
       ctx.strokeStyle = "#222";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
 
-      // ແຂນຊ້າຍ-ຂວາ (ແກວ່ງສວນທາງກັບຂາ)
+      // ຂາ
       ctx.fillStyle = "#ffe0bd";
-      ctx.beginPath();
-      ctx.roundRect(-56, 12 - armSwing * 0.5, 22, 12, 6);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillRect(-15, 40 + leg * 0.4, 10, 18);
+      ctx.strokeRect(-15, 40 + leg * 0.4, 10, 18);
+      ctx.fillRect(5, 40 - leg * 0.4, 10, 18);
+      ctx.strokeRect(5, 40 - leg * 0.4, 10, 18);
 
-      ctx.beginPath();
-      ctx.roundRect(34, 12 + armSwing * 0.5, 22, 12, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      // ຂາຊ້າຍ ແລະ ຂາຂວາ (ແກວ່ງຍ່າງ)
-      ctx.fillStyle = "#ffe0bd";
-      ctx.fillRect(-18, 48 + legSwing * 0.4, 12, 20 - legSwing * 0.25);
-      ctx.strokeRect(-18, 48 + legSwing * 0.4, 12, 20 - legSwing * 0.25);
-
-      ctx.fillRect(6, 48 - legSwing * 0.4, 12, 20 + legSwing * 0.25);
-      ctx.strokeRect(6, 48 - legSwing * 0.4, 12, 20 + legSwing * 0.25);
-
-      // ຖົງຕີນ ແລະ ເກີບ
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(-19, 64 + legSwing * 0.4, 14, 7);
-      ctx.strokeRect(-19, 64 + legSwing * 0.4, 14, 7);
-      ctx.fillRect(5, 64 - legSwing * 0.4, 14, 7);
-      ctx.strokeRect(5, 64 - legSwing * 0.4, 14, 7);
-
-      ctx.fillStyle = "#ff595e";
-      ctx.fillRect(-21, 70 + legSwing * 0.4, 17, 7);
-      ctx.strokeRect(-21, 70 + legSwing * 0.4, 17, 7);
-      ctx.fillRect(4, 70 - legSwing * 0.4, 17, 7);
-      ctx.strokeRect(4, 70 - legSwing * 0.4, 17, 7);
-
-      // ເສື້ອສີເຫຼືອງ
+      // ເສື້ອເຫຼືອງ + ໂສ້ງແດງ
       ctx.fillStyle = "#ffd60a";
-      ctx.fillRect(-34, 8, 68, 22);
-      ctx.strokeRect(-34, 8, 68, 22);
-
-      // ໂສ້ງສີແດງ
+      ctx.fillRect(-28, 6, 56, 18);
+      ctx.strokeRect(-28, 6, 56, 18);
       ctx.fillStyle = "#e63946";
-      ctx.fillRect(-34, 30, 68, 20);
-      ctx.strokeRect(-34, 30, 68, 20);
+      ctx.fillRect(-28, 24, 56, 17);
+      ctx.strokeRect(-28, 24, 56, 17);
 
-      // ຫົວໃຫຍ່ແບບຊິນຈັງ
+      // ຫົວໃຫຍ່
       ctx.fillStyle = "#ffe0bd";
       ctx.beginPath();
-      ctx.ellipse(0, -34, 48, 36, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -28, 40, 30, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // ຜົມສີດຳ
+      // ຜົມ + ຄິ້ວໜາ
       ctx.fillStyle = "#1d1d1d";
       ctx.beginPath();
-      ctx.arc(-6, -54, 24, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.lineTo(24, -46);
-      ctx.lineTo(-28, -46);
-      ctx.closePath();
+      ctx.arc(-5, -45, 20, Math.PI * 0.9, Math.PI * 2.1);
       ctx.fill();
 
-      // ຄິ້ວໜາສີດຳ
       ctx.fillStyle = "#111";
-      ctx.fillRect(-26, -42, 16, 6);
-      ctx.fillRect(8, -42, 16, 6);
+      ctx.fillRect(-22, -35, 14, 5);
+      ctx.fillRect(7, -35, 14, 5);
 
-      // ຕາ
-      ctx.fillStyle = "#111";
+      // ຕາ + ປາກ
       ctx.beginPath();
-      ctx.arc(-18, -30, 4, 0, Math.PI * 2);
-      ctx.arc(16, -30, 4, 0, Math.PI * 2);
+      ctx.arc(-15, -25, 3.5, 0, Math.PI * 2);
+      ctx.arc(13, -25, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // ປາກຍິ້ມກວ້າງ
       ctx.strokeStyle = "#b5179e";
-      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(0, -16, 12, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.arc(0, -14, 10, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    function drawFruitStand() {
+    function drawStand() {
       ctx.fillStyle = "#b07d4f";
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 3;
-      ctx.fillRect(280, 225, 310, 95);
-      ctx.strokeRect(280, 225, 310, 95);
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(255, 175, 165, 65);
+      ctx.strokeRect(255, 175, 165, 65);
 
       ctx.fillStyle = "#ff6b6b";
-      ctx.fillRect(270, 175, 330, 26);
-      ctx.strokeRect(270, 175, 330, 26);
+      ctx.fillRect(248, 138, 179, 20);
+      ctx.strokeRect(248, 138, 179, 20);
 
-      // ໝາກແອັບເປິ້ນ
+      // ໝາກໄມ້ເທິງໂຕະ
       ctx.fillStyle = "#e63946";
       ctx.beginPath();
-      ctx.arc(330, 212, 16, 0, Math.PI * 2);
+      ctx.arc(290, 166, 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // ໝາກກ້ວຍ
-      ctx.strokeStyle = "#f4a261";
-      ctx.lineWidth = 7;
+      ctx.fillStyle = "#ffd166";
       ctx.beginPath();
-      ctx.arc(435, 205, 18, 0.2 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(335, 166, 12, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 3;
 
-      // ໝາກໂມ
       ctx.fillStyle = "#2a9d8f";
       ctx.beginPath();
-      ctx.arc(535, 212, 18, 0, Math.PI * 2);
+      ctx.arc(380, 166, 13, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#e9c46a";
-      ctx.beginPath();
-      ctx.arc(535, 212, 12, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    function drawSpeechBubble(text, x, y) {
-      const bx = Math.max(20, Math.min(360, x - 90));
-      const by = y - 115;
-
+    function drawBubble() {
+      const bx = Math.max(12, Math.min(210, char.x - 65));
+      const by = 18;
       ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#333";
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx, by, 260, 48, 12);
+      ctx.roundRect(bx, by, 215, 38, 10);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#222";
-      ctx.font = "bold 15px 'Noto Sans Lao', sans-serif";
-      ctx.fillText(text, bx + 16, by + 29);
+      ctx.fillStyle = "#1d1d1d";
+      ctx.font = "bold 13px 'Noto Sans Lao', sans-serif";
+      ctx.fillText(bubble, bx + 12, by + 24);
       ctx.restore();
     }
 
-    function render() {
+    function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // ພື້ນຫຍ້າ
       ctx.fillStyle = "#b7e4c7";
-      ctx.fillRect(0, 290, canvas.width, 70);
+      ctx.fillRect(0, 225, canvas.width, 45);
 
-      updateMovement();
-      drawFruitStand();
-      drawShinchanStyleCharacter(
-        charState.x,
-        charState.y,
-        charState.dir,
-        charState.walkPhase,
-        charState.moving
-      );
-      drawSpeechBubble(bubbleText, charState.x, charState.y);
+      if (char.targetX !== null) {
+        const diff = char.targetX - char.x;
+        if (Math.abs(diff) > 2) {
+          char.dir = diff > 0 ? 1 : -1;
+          char.x += char.dir * 2.5;
+          char.phase += 0.22;
+        } else {
+          char.targetX = null;
+        }
+      } else if (char.auto) {
+        char.x += char.dir * char.speed;
+        char.phase += 0.16;
+        if (char.x >= 215) char.dir = -1;
+        if (char.x <= 55) char.dir = 1;
+      }
 
-      requestAnimationFrame(render);
+      drawStand();
+      drawChar(char.x, char.y, char.dir, char.phase);
+      drawBubble();
+      requestAnimationFrame(loop);
     }
 
-    function buyFruit(name, price) {
-      itemsCount += 1;
-      totalPrice += price;
-      bubbleText = `ຂອບໃຈ! ໄດ້ ${ນໍ້າ} ແລ້ວ!`;
-      statusEl.textContent = `ຊິນຈັງ: "${bubbleText}" | ກະຕ່າ: ${itemsCount} ລາຍການ | ລວມ: ${totalPrice.toLocaleString()} ກີບ`;
+    function addItem(name, price, standX) {
+      if (!cart[name]) cart[name] = { price, qty: 0 };
+      cart[name].qty += 1;
+      char.targetX = Math.min(210, standX - 110);
+      bubble = `ຈັດໃຫ້ແລ້ວ ${name}!`;
+      renderCart();
     }
 
-    function resetCart() {
-      itemsCount = 0;
-      totalPrice = 0;
-      bubbleText = "ລ້າງກະຕ່າແລ້ວ! ເລືອກໃໝ່ໄດ້ເລີຍ!";
-      statusEl.textContent = `ຊິນຈັງ: "${bubbleText}" | ກະຕ່າ: 150,000 ລາຍການ 1 ລວມ: 150,000 ກີບ`;
+    function clearCart() {
+      cart = {};
+      bubble = "ລ້າງກະຕ່າແລ້ວ! ເລືອກໃໝ່ໄດ້ເລີຍ!";
+      renderCart();
     }
 
-    updateAutoBtn();
-    render();
+    function renderCart() {
+      const keys = Object.keys(cart);
+      const listEl = document.getElementById("cartItems");
+      if (!keys.length) {
+        listEl.textContent = "ຍັງບໍ່ມີສິນຄ້າໃນກະຕ່າ";
+      } else {
+        listEl.innerHTML = keys
+          .map(k => `• ${k} × ${cart[k].qty} = ${(cart[k].price * cart[k].qty).toLocaleString()} ກີບ`)
+          .join("<br>");
+      }
+
+      const subtotal = keys.reduce((sum, k) => sum + cart[k].price * cart[k].qty, 0);
+      const discount = subtotal >= 50000 ? Math.round(subtotal * 0.1) : 0;
+      const netTotal = subtotal - discount;
+
+      document.getElementById("subtotal").textContent = subtotal.toLocaleString();
+      document.getElementById("discount").textContent = discount.toLocaleString();
+      document.getElementById("netTotal").textContent = netTotal.toLocaleString();
+      calculateChange(netTotal);
+    }
+
+    function setCash(amount) {
+      document.getElementById("cashInput").value = amount;
+      calculateChange();
+    }
+
+    function calculateChange(forcedNet = null) {
+      const netText = document.getElementById("netTotal").textContent.replace(/,/g, "");
+      const netTotal = forcedNet !== null ? forcedNet : Number(netText) || 0;
+      const cash = Number(document.getElementById("cashInput").value) || 0;
+      const resEl = document.getElementById("changeResult");
+
+      if (netTotal === 0) {
+        resEl.textContent = "ເງິນທອນ: 0 ກີບ";
+        return;
+      }
+      if (cash < netTotal) {
+        resEl.textContent = `ຍັງຂາດອີກ ${(netTotal - cash).toLocaleString()} ກີບ`;
+      } else {
+        resEl.textContent = `ເງິນທອນ: ${(cash - netTotal).toLocaleString()} ກີບ — ຂອບໃຈທີ່ອຸດໜູນ!`;
+      }
+    }
+
+    loop();
   </script>
 </body>
 </html>
